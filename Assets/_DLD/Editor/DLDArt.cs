@@ -35,6 +35,9 @@ namespace DLD.EditorTools
             var a = ti.GetPlatformTextureSettings("Android");
             bool ui = assetPath.StartsWith("Assets/_DLD/Art/UI");
             a.overridden = true; a.maxTextureSize = Mathf.Min(2048, ti.maxTextureSize); a.format = ui ? TextureImporterFormat.ASTC_4x4 : TextureImporterFormat.ASTC_6x6;
+            // 每层换装的地面（fl_*）：颜色图保持 2K，法线 / 遮罩在头显上 1K 就够（地面 1.5～4 米一铺，1K 每米仍有 250 像素以上），省下约 40MB 安装包
+            var fn = System.IO.Path.GetFileName(assetPath);
+            if (fn.StartsWith("fl_") && (fn.EndsWith("_n.png") || fn.EndsWith("_m.png"))) a.maxTextureSize = 1024;
             ti.SetPlatformTextureSettings(a);
         }
     }
