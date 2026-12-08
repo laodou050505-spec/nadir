@@ -2,6 +2,7 @@
 // 相机上的一个向内的球，但颜色只按视线方向算（和天空一样在无穷远）：走动、探头都没有视差，不会晕。
 // 很暗的虚空，眼睛高度一圈微弱的余烬色雾，云一样的明暗慢慢变化（每秒转不到 1°），
 // 前方远处一团很淡的暖光（出口的方向），零星的余烬光点慢慢往上飘（近的一层快一点、远的一层慢一点）、各自轻轻晃动、明灭。整体很暗，不刺眼，不闪。
+// 12-08：远处的黑暗里飘着掉下来的地砖碎块（剪影，朝出口光的那一边有一点暖色反光），一边慢慢翻转一边往上飘——你还在往下掉
 // 不透明：透视模式下也完全盖住真实房间
 Shader "DLD/Rift"
 {
@@ -41,6 +42,26 @@ Shader "DLD/Rift"
                 return on * tw * exp(-dd * dd / .01) * .8;                        // 软的光点，没有尖锐的亮核
             }
 
+            // 一层飘浮的地砖碎块：方向切成格子，部分格子里有一块转着的方片（透视压扁成长方形）
+            // 返回 x = 遮挡（剪影），y = 边缘反光
+            float2 Slabs(float2 sph, float scale, float rise, float keep, float t, float seed)
+            {
+                float2 g = sph * scale + seed; g.y -= t * rise;
+                float2 c = floor(g), f = frac(g) - .5;
+                float h = H(c + seed), h2 = H(c + 7.7 + seed), h3 = H(c + 13.1 + seed);
+                if (h < keep) return 0;
+                float2 o = (float2(h2, h3) - .5) * .3;
+                float ang = h * 6.28 + t * (.04 + h2 * .07) * (h3 > .5 ? 1 : -1);
+                float2 p = f - o; float sn = sin(ang), cs = cos(ang);
+                float2 r = float2(cs * p.x - sn * p.y, sn * p.x + cs * p.y);
+                float sz = .1 + h2 * .1, squash = .3 + .7 * abs(sin(t * (.05 + h3 * .06) + h * 9));      // 慢慢翻转：方片在侧面和正面之间变
+                float2 dd = abs(r) - float2(sz, sz * squash);
+                float sd = max(dd.x, dd.y);
+                half body = smoothstep(.006, -.006, sd);
+                half rim = exp(-abs(sd) * 140.0) * saturate(.35 + r.y / (sz * squash) * .65);
+                return float2(body, rim);
+            }
+
             half4 frag(V i) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);                    // 双眼一次渲染时，按当前这只眼取相机位置（否则右眼也用左眼的位置，两眼画面对不上）
@@ -60,6 +81,12 @@ Shader "DLD/Rift"
                 float2 sph = float2(atan2(d.x, d.z), asin(clamp(d.y, -1, 1)));
                 half em = Embers(sph, 16, .62, .88, _Time.y) + Embers(sph + 3.1, 10, .23, .92, _Time.y + 9) * .7;
                 col += half3(.5, .24, .08) * em * .12 * (1 - smoothstep(.7, .95, abs(d.y)));
+                // 飘浮的地砖碎块：远的一层小而慢，近一点的一层大一点、快一点；越靠近出口方向，边上的暖光越明显
+                half keepY = 1 - smoothstep(.55, .85, abs(d.y));
+                float2 s1 = Slabs(sph, 5.5, .05, .9, _Time.y, 1.3), s2 = Slabs(sph, 3.2, .09, .93, _Time.y, 5.9);
+                half occl = max(s1.x * .7, s2.x) * keepY;
+                col = lerp(col, col * .25, occl);
+                col += half3(.07, .03, .01) * (s1.y * .6 + s2.y) * keepY * (.35 + ahead * 2.5);
                 return half4(col * _Fade, 1);
             }
             ENDHLSL
