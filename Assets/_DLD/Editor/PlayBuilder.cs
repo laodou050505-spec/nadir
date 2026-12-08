@@ -72,6 +72,7 @@ namespace DLD.EditorTools
             ev.eye = eye.transform; ev.look = look; root.eye = ev;
 
             root.portal = BuildPortal(play, look);
+            root.memView = BuildMemory(play, cam);
             root.lights = Child<LightDirector>(play, "Lights"); root.lights.look = look;
             root.fade = Child<ScreenFade>(play, "Fade"); root.fade.view = sr;
             var hands = Child<PlayerHands>(play, "PlayerHands"); hands.rig = origin; hands.hole = DLDArt.Mat("K_handHole", "DLD/HandHole"); root.playerHands = hands;
@@ -243,6 +244,8 @@ namespace DLD.EditorTools
                 f.pips[i] = Q(po, "Pip" + i, "pip0", null, new Vector3(Cell(col, nThisRow), y - .076f, 0), 2.25f + i * .025f, 0, .5f, Dim).GetComponent<UILang>();
             }
             f.pipTex = new[] { Tex("pip0"), Tex("pip1"), Tex("pip2"), Tex("pip3") };
+            f.memDots = f.floors.Select((b, i) => Q(b.transform, "MemDot", "mem_dot", null, new Vector3(wFF * .36f, .04f, -.002f), 2.3f + i * .025f, 0, .62f, new Color(.78f, .9f, 1f, 1)).gameObject).ToArray();      // 找回了这一层的记忆：按钮右上角一个小胶片
+            f.memCount = T(po, "MemCount", "mc1", new Vector3(lab, rowF - .18f, 0), 2.3f, -1, .62f, new Color(.78f, .9f, 1f, 1)).GetComponent<UILang>();
             var fr = new System.Collections.Generic.List<GameObject> { lf.gameObject }; foreach (var b0 in f.floors) fr.Add(b0.gameObject); foreach (var p0 in f.pips) fr.Add(p0.gameObject); f.floorRow = fr.ToArray();
             f.rowB = new GameObject("RowB").transform; f.rowB.SetParent(po, false);
             f.backBtn = Pad(f.rowB, "Back", "b_back", "btn", new Vector3(Cell(0, 3), rowB, 0), new Vector2(wM, .13f), 2.3f);
@@ -272,15 +275,33 @@ namespace DLD.EditorTools
             f.lampOff = Tex("lamp_off"); f.lampOn = Tex("lamp_on");
             f.goalZh = Enumerable.Range(1, 12).Select(n => Tex($"goal_n{n}_zh")).ToArray(); f.goalEn = Enumerable.Range(1, 12).Select(n => Tex($"goal_n{n}_en")).ToArray();
             f.goalDoneZh = Tex("goal_done_zh"); f.goalDoneEn = Tex("goal_done_en");
+            f.mcZh = Enumerable.Range(1, 12).Select(n => Tex($"mc{n}_zh")).ToArray(); f.mcEn = Enumerable.Range(1, 12).Select(n => Tex($"mc{n}_en")).ToArray();
+
+            // 故事（12-08 方案 A）：只出现在裂隙里的几行字
+            var st = Screen<UIScreen>(ui, "Story"); var sc = st.gameObject.AddComponent<StoryCard>(); sc.screen = st; root.story = sc;
+            var s0 = T(st.transform, "Cap", "st_cap", new Vector3(0, .27f, 0), .3f, 0, 1.75f, Dim, 1.6f);
+            var s1 = T(st.transform, "Line1", "st_p1", new Vector3(0, .05f, 0), 1.0f, 0, 1.25f, Bone, 1.8f);
+            var s2 = T(st.transform, "Line2", "st_p2", new Vector3(0, -.14f, 0), 2.2f, 0, 1.25f, Bone, 1.8f);
+            sc.lines = new[] { s0, s1, s2 }.Select(x => x.GetComponent<UILang>()).ToArray();
+            // 裂隙里的字画在裂隙球之后、不做深度测试：里面飘的碎块怎么转都挡不住字
+            var stMat = DLDArt.Mat("K_uiStory", "DLD/UI", mt => { mt.SetFloat("_ZT", 8); mt.renderQueue = 4040; });
+            foreach (var x in new[] { s0, s1, s2 }) x.GetComponent<MeshRenderer>().sharedMaterial = stMat;
+            sc.proZh = new[] { Tex("st_cap_zh"), Tex("st_p1_zh"), Tex("st_p2_zh") }; sc.proEn = new[] { Tex("st_cap_en"), Tex("st_p1_en"), Tex("st_p2_en") };
+            sc.memZh = Enumerable.Range(1, 12).Select(n => Tex($"mem{n}_zh")).ToArray(); sc.memEn = Enumerable.Range(1, 12).Select(n => Tex($"mem{n}_en")).ToArray();
+            sc.capZh = Enumerable.Range(1, 12).Select(n => Tex($"floor{n}_zh")).ToArray(); sc.capEn = Enumerable.Range(1, 12).Select(n => Tex($"floor{n}_en")).ToArray();
+            sc.lostZh = Tex("mem_lost_zh"); sc.lostEn = Tex("mem_lost_en");
 
             // 结局：被阳光照醒回到真实世界。这里搭字卡、两个按钮、日晕面片和环境音
             var en = Child<Ending>(ui, "Ending"); root.ending = en;
             en.card = Screen<UIScreen>(en.transform, "Card"); var ec = en.card.transform;
             T(ec, "Line1", "end_l1", new Vector3(0, .2f, .04f), .2f, 0, .9f, Bone, 1.4f);
             T(ec, "Line2", "end_l2", new Vector3(0, .07f, .04f), 1.4f, 0, .78f, Dim, 1.4f);
+            en.line3 = T(ec, "Line3", "end_miss1", new Vector3(0, -.04f, .04f), 2.6f, 0, .72f, Bone, 1.6f).GetComponent<UILang>();      // 十二段记忆都找回了是“她还握着你的手”
+            en.l3Zh = Tex("end_l3_zh"); en.l3En = Tex("end_l3_en");
+            en.missZh = Enumerable.Range(1, 11).Select(n => Tex($"end_miss{n}_zh")).ToArray(); en.missEn = Enumerable.Range(1, 11).Select(n => Tex($"end_miss{n}_en")).ToArray();
             var en2 = Near(ec, "Near", -.17f);
-            en.titleBtn = Pad(en2, "Title", "b_title", "start", new Vector3(-.2f, 0, 0), new Vector2(.36f, .16f), 2.6f, Bone, false);
-            en.quitBtn = Pad(en2, "Quit", "b_quit", "start", new Vector3(.2f, 0, 0), new Vector2(.36f, .16f), 2.75f, null, false);
+            en.titleBtn = Pad(en2, "Title", "b_title", "start", new Vector3(-.2f, 0, 0), new Vector2(.36f, .16f), 3.6f, Bone, false);
+            en.quitBtn = Pad(en2, "Quit", "b_quit", "start", new Vector3(.2f, 0, 0), new Vector2(.36f, .16f), 3.75f, null, false);
             // 太阳和日晕：套在相机外面的一个大球（半径 10 米），颜色按视线方向算，像天空一样在无穷远；手举起来能挡住它
             var halo = GameObject.CreatePrimitive(PrimitiveType.Sphere); Object.DestroyImmediate(halo.GetComponent<Collider>()); halo.name = "SunSky"; halo.transform.SetParent(root.cam.transform, false); halo.transform.localScale = Vector3.one * 20;
             var hr = halo.GetComponent<MeshRenderer>(); hr.sharedMaterial = DLDArt.Mat("K_sunHalo", "DLD/SunSky", m => { m.SetFloat("_Fade", 0); m.SetFloat("_Ring", 10 * Mathf.Deg2Rad); });
@@ -298,8 +319,8 @@ namespace DLD.EditorTools
             f.tipText = Q(h, "Text", "tip_h_step_zh", null, new Vector3(0, -.055f, 0), .22f); f.tipTextLang = f.tipText.GetComponent<UILang>();
             f.tipLine = Shape(h, "Rule", "line", new Vector3(0, -.125f, 0), new Vector2(.34f, .012f), .4f, 1, Ember, .8f);
             f.tipBack = Shape(h, "Back", "veil", new Vector3(0, .015f, .015f), new Vector2(.9f, .44f), 0, 0, new Color(0, 0, 0, .7f), .6f, 0, 1); f.tipBackLang = f.tipBack.GetComponent<UILang>();      // 字后面的暗底（大小在 UIFlow 里按字算）
-            f.hintKeys = new[] { "h_step", "h_gaze", "h_over", "h_swat", "h_push", "h_eye", "h_tear", "h_move", "oob", "goal1", "goal2", "h_enter", "h_wrist" };
-            f.tipIcons = f.hintKeys.Select(k => k == "oob" || k == "goal1" || k == "goal2" || k == "h_enter" || k == "h_wrist" ? null : Tex("ic_" + k)).ToArray();
+            f.hintKeys = new[] { "h_step", "h_gaze", "h_over", "h_swat", "h_push", "h_eye", "h_tear", "h_move", "oob", "goal1", "goal2", "h_enter", "h_wrist", "h_mem" };
+            f.tipIcons = f.hintKeys.Select(k => k == "oob" || k == "goal1" || k == "goal2" || k == "h_enter" || k == "h_wrist" || k == "h_mem" ? null : Tex("ic_" + k)).ToArray();
             f.tipZh = f.hintKeys.Select(k => Tex($"tip_{k}_zh")).ToArray(); f.tipEn = f.hintKeys.Select(k => Tex($"tip_{k}_en")).ToArray();
             f.floorZh = Enumerable.Range(1, 12).Select(i => Tex($"floor{i}_zh")).ToArray(); f.floorEn = Enumerable.Range(1, 12).Select(i => Tex($"floor{i}_en")).ToArray();
 
@@ -346,6 +367,26 @@ namespace DLD.EditorTools
             cl.color = gr;
             g.GetComponent<ParticleSystemRenderer>().sharedMaterial = DLDArt.Mat(mat, shader);
             return ps;
+        }
+
+        /// <summary>记忆胶片（12-08 故事线）：一张 X 光片 + 后面一团冷光 + 被盯住时亮起的描边</summary>
+        static MemoryView BuildMemory(Transform play, Camera cam)
+        {
+            var mv = Child<MemoryView>(play, "Memory"); mv.cam = cam;
+            var tmp = GameObject.CreatePrimitive(PrimitiveType.Quad); var quad = tmp.GetComponent<MeshFilter>().sharedMesh; Object.DestroyImmediate(tmp);
+            var mat = DLDArt.Mat("K_ui", "DLD/UI");
+            MeshRenderer Part(string n, float z, Vector2 s, int order)
+            {
+                var g = new GameObject(n); g.transform.SetParent(mv.transform, false); g.transform.localPosition = new Vector3(0, 0, z); g.transform.localScale = new Vector3(s.x, s.y, 1);
+                g.AddComponent<MeshFilter>().sharedMesh = quad; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.sortingOrder = order;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; return r;
+            }
+            mv.glow = Part("Glow", .012f, new Vector2(.66f, .78f), 1);
+            mv.film = Part("Film", 0, new Vector2(.24f, .304f), 2);
+            mv.edge = Part("Edge", -.002f, new Vector2(.246f, .312f), 3);
+            mv.films = Enumerable.Range(1, 12).Select(n => Tex($"mfilm{n}")).ToArray();
+            mv.glowTex = Tex("veil"); mv.edgeTex = Tex("mem_edge");
+            return mv;
         }
 
         static PortalView BuildPortal(Transform play, SceneLook look)

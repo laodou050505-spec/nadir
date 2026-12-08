@@ -18,7 +18,7 @@ namespace DLD.EditorTools
         public static float Pitch = float.NaN;      // 不是 NaN 时：每次记录前把视线压到这个俯角（模拟玩家低头看地砖）
 
         // 不是文字的形状贴图（暗底、线、圈、灯、胶片底、选中圈、图标、箭头、封面）
-        static readonly string[] NotText = { "veil", "line", "ring", "lamp_", "pip", "f_", "mk_", "ic_", "arrow", "cover_", "title_tex" };
+        static readonly string[] NotText = { "veil", "line", "ring", "lamp_", "pip", "f_", "mk_", "ic_", "arrow", "cover_", "title_tex", "mfilm", "mem_edge", "mem_dot" };
         public static bool IsText(Texture t) => t && !NotText.Any(p => t.name.StartsWith(p));
 
         public static void Run(string outDir, float seconds, float interval = 1.5f)

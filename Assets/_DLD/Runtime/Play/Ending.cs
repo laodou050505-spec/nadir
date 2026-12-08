@@ -17,6 +17,8 @@ namespace DLD.Play
     {
         public UIScreen card; public UIButton titleBtn, quitBtn; public AudioSource amb;
         public MeshRenderer halo;
+        // 字卡第三行（12-08 故事线）：十二段记忆都找回了是“她还握着你的手”，否则是“还差 N 段记忆没有找回”
+        public UILang line3; public Texture2D l3Zh, l3En; public Texture2D[] missZh, missEn;
         public bool Active { get; private set; }
 
         // 时间轴（秒，从黑场里切过来那一刻算起）
@@ -54,6 +56,13 @@ namespace DLD.Play
             r.fade.To(0, .02f, Color.black);
             // 日晕先藏着
             if (halo) { halo.enabled = false; SetHalo(0); }
+            if (line3)
+            {
+                int found = GameRoot.MemoriesFound, miss = 12 - found;
+                if (miss <= 0) { line3.zh = l3Zh; line3.en = l3En; }
+                else { line3.zh = missZh[Mathf.Clamp(miss, 1, missZh.Length) - 1]; line3.en = missEn[Mathf.Clamp(miss, 1, missEn.Length) - 1]; }
+                line3.Apply();
+            }
             card.HideNow();
             r.sound?.Ending();
             if (amb) { amb.volume = 0; amb.Play(); }

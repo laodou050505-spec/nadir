@@ -126,6 +126,28 @@ for k, (zh, en) in HINTS.items(): hp('tip_'+k, zh, en, 112, 96)
 # 收集进度：每层开场说一句要收几盏；集齐时说一句去撕开
 for n in range(1, 13): hp(f'goal_n{n}', f'收集 {n} 盏灯，裂隙就会出现', f'collect {n} lamps and the rift will appear', 112, 96)
 hp('goal_done', '灯齐了，去撕开裂隙', 'all lamps found, go tear the rift open', 112, 96)
+# ── 故事（12-08 方案 A）：开场病历、每层的记忆、没找回时的一句、记忆计数、结局第三行、第一次看到胶片的提示 ──
+hp('st_cap', '病历', 'medical record', 84, 72, .3, .08)
+hp('st_p1', '入院 04:52 · 山间坠落 · 意识：无', 'admitted 04:52 · fell on a mountain trail · unresponsive', 112, 96)
+hp('st_p2', '你一直在往下掉。把散落的光捡回来。', 'you keep falling. gather the scattered light.', 120, 104)
+MEM = [('鞋带没系好，你没在意。', "your laces were undone. you didn't mind."),
+       ('闹钟四点响过，外面还黑着。', 'the alarm rang at four. it was still dark.'),
+       ('有人在床边，一遍遍叫你的名字。', 'someone at the bedside keeps saying your name.'),
+       ('山路很窄，头灯只照得到脚前一步。', 'the trail was narrow. the headlamp lit one step ahead.'),
+       ('你说过，要在山顶看一次日出。', "you said you'd watch the sunrise from the top."),
+       ('她握着你的手，一直没有松开。', 'she held your hand and never let go.'),
+       ('你回头看了一眼来时的路。', 'you looked back at the way you came.'),
+       ('指尖上夹着什么。滴，滴，滴。', 'something clipped to your fingertip. beep. beep. beep.'),
+       ('头灯灭了。你没有停下。', 'the headlamp died. you kept going.'),
+       ('风太大，听不清她在喊什么。', 'the wind was too loud to hear what she was shouting.'),
+       ('她喊的是：注意脚下。', 'she was shouting: mind your step.'),
+       ('你踩空了。从那以后，一直在往下掉。', 'you missed your step. you have been falling ever since.')]
+for n, (zh, en) in enumerate(MEM, 1): hp(f'mem{n}', zh, en, 120, 104)
+hp('mem_lost', '这一层的记忆没有找回', "you didn't find this floor's memory", 112, 96)
+for n in range(1, 13): hp(f'mc{n}', f'记忆 {n} / 12', f'memory {n} / 12', 104, 92)
+hp('end_l3', '她还握着你的手。', 'she is still holding your hand.', 112, 96, .1, .03)
+for n in range(1, 12): hp(f'end_miss{n}', f'还有 {n} 段记忆没有找回', f'{n} memor{"y" if n == 1 else "ies"} still missing', 96, 80)
+hp('tip_h_mem', '发光的片子是你的记忆，伸手去拿', 'the glowing film is a memory. reach for it', 112, 96)
 
 # 进度栏上的小灯：手绘的安瓿瓶轮廓（空心）和点亮后的样子（实心），都是白色，颜色在着色器里给
 def lamp_icon(filled):

@@ -151,6 +151,40 @@ namespace DLD.EditorTools
                 }
         }
 
+        /// <summary>车削体（平滑法线）：绕局部 Y 轴旋转剖面 (半径, 高度)。剖面首尾半径为 0 时就是封闭的实心件</summary>
+        public void Lathe(string m, (float r, float y)[] prof, int seg = 20, Vector3 at = default)
+        {
+            var s = S(m); int i0 = s.v.Count, N = prof.Length; float l = 0;
+            for (int i = 0; i < N; i++)
+            {
+                var pa = prof[Mathf.Max(i - 1, 0)]; var pb = prof[Mathf.Min(i + 1, N - 1)];
+                var tan = new Vector2(pb.r - pa.r, pb.y - pa.y).normalized; var nor = new Vector2(tan.y, -tan.x);
+                if (i > 0) l += new Vector2(prof[i].r - prof[i - 1].r, prof[i].y - prof[i - 1].y).magnitude;
+                for (int k = 0; k <= seg; k++)
+                {
+                    float ang = k * Mathf.PI * 2 / seg, c = Mathf.Cos(ang), sn = Mathf.Sin(ang);
+                    s.v.Add(P(at + new Vector3(c * prof[i].r, prof[i].y, sn * prof[i].r)));
+                    s.n.Add(D(new Vector3(c * nor.x, nor.y, sn * nor.x)));
+                    s.uv.Add(new Vector2(ang * Mathf.Max(prof[i].r, .05f), l));
+                }
+            }
+            for (int i = 0; i < N - 1; i++)
+                for (int k = 0; k < seg; k++)
+                {
+                    int a = i0 + i * (seg + 1) + k, b = a + seg + 1;
+                    s.t.AddRange(new[] { a, b, a + 1, a + 1, b, b + 1 });
+                }
+        }
+
+        /// <summary>圆环（手轮、钟框）：圆心 c、法线沿局部 axis、环半径 R、管半径 r</summary>
+        public void Ring(string m, Vector3 c, Vector3 axis, float R, float r, int seg = 28, int tubeSeg = 8)
+        {
+            axis.Normalize(); var u = Vector3.Cross(axis, Mathf.Abs(axis.y) < .9f ? Vector3.up : Vector3.right).normalized; var v = Vector3.Cross(axis, u);
+            var pts = new List<Vector3>();
+            for (int k = 0; k <= seg; k++) { float t = k * Mathf.PI * 2 / seg; pts.Add(c + (Mathf.Cos(t) * u + Mathf.Sin(t) * v) * R); }
+            Tube(m, pts, r, tubeSeg);
+        }
+
         struct Face { public Vector3 n; public float d; public Bounds b; }
         readonly List<Face> faces = new();
 

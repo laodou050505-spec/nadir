@@ -56,6 +56,7 @@ Shader "DLD/Lit"
         TEXTURE2D(_DLDNoise); SAMPLER(sampler_DLDNoise);
         TEXTURE2D(_DLDWear); SAMPLER(sampler_DLDWear);
         float _DLDLevel; float _DLDFogDensity; float4 _DLDFogColor;
+        float4 _DLDLightTint;      // 每层灯光的冷暖（SceneLook 设，默认白）
         float4 _DLDLampPos[2]; float4 _DLDLampCol[2]; float4 _DLDSeep; float _DLDTile;
         float4 _DLDFlick;      // xyz 正在接触不良的那盏灯，w 它这一刻暗了多少（0 不暗）
         TEXTURE2D(_CrackMap); SAMPLER(sampler_CrackMap);
@@ -217,7 +218,7 @@ Shader "DLD/Lit"
                     diffuseLight += lerp(half3(0.022, 0.014, 0.011), half3(0.03, 0.036, 0.038), upK) * _RimK * keep;
                     refl += pow(1.0 - saturate(dot(n, viewDir)), 5.0) * half3(0.03, 0.04, 0.044) * mask.g * _RimK * keep;      // 轮廓光只留很窄一圈，宽了就像蒙了层雾
                 }
-                half3 col = (albedo * diffuseLight + (spec + refl) * (1 - saturate(line_grid))) * level;
+                half3 col = (albedo * diffuseLight + (spec + refl) * (1 - saturate(line_grid))) * level * lerp(half3(1, 1, 1), (half3)_DLDLightTint.rgb, _LevelResponse);
                 col += SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, i.uv).rgb * _EmissionColor.rgb * lerp(1.0, _DLDLevel, _EmissLevel);
                 col += crackGlow + seep * _DLDSeep.rgb;
                 col = lerp(col, half3(0.1, 0.105, 0.12) * level, dissolveEdge * 0.85);

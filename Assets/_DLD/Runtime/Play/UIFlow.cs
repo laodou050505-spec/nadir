@@ -179,6 +179,7 @@ namespace DLD.Play
         // 想随时看，就看一眼手背：进度也画在暂停按钮上面
         public UIScreen lampBar, wristLamps; public MeshRenderer[] lampSlots, wristSlots;      // 最多 12 格
         public Texture2D lampOff, lampOn, goalDoneZh, goalDoneEn; public Texture2D[] goalZh, goalEn;
+        public Texture2D[] mcZh, mcEn; public UILang memCount; public GameObject[] memDots;      // “记忆 N / 12”；选层页上找到记忆的楼层带一个小胶片
         int lampGoal, lampGot; float[] lampPop; float lampShowT; MaterialPropertyBlock lampMpb;
         static readonly int MapId = Shader.PropertyToID("_BaseMap"), TintId = Shader.PropertyToID("_Tint"), GlowId = Shader.PropertyToID("_Glow"), RevealU = Shader.PropertyToID("_Reveal");
         const float LampShowFor = 3.2f;
@@ -276,6 +277,13 @@ namespace DLD.Play
             {
                 floors[i].active = i < unlocked;
                 pips[i].zh = pipTex[Mathf.Clamp(PlayerPrefs.GetInt("DLD_star" + (i + 1), 0), 0, 3)]; pips[i].Apply();
+                if (memDots != null && i < memDots.Length && memDots[i]) memDots[i].SetActive(i < unlocked && PlayerPrefs.GetInt("DLD_mem" + (i + 1), 0) == 1);
+            }
+            int found = GameRoot.MemoriesFound;
+            if (memCount)
+            {
+                memCount.gameObject.SetActive(found > 0 && unlocked > 1);
+                if (found > 0) { memCount.zh = mcZh[found - 1]; memCount.en = mcEn[found - 1]; memCount.Apply(); }
             }
             floor = Mathf.Clamp(floor >= 0 ? floor : unlocked - 1, 0, unlocked - 1);
             FitAreas();
@@ -349,7 +357,7 @@ namespace DLD.Play
                 "start" => layerIdx == 0 ? "h_step" : layerIdx == 1 ? "h_move" : null,
                 "t6" => layerIdx == 0 ? "h_gaze" : layerIdx == 1 ? "h_push" : null,
                 "t16" => layerIdx == 0 ? "h_over" : null,
-                "stay" => "h_move", "hand" => "h_swat", "eye" => "h_eye", "door" => "h_tear",
+                "stay" => "h_move", "hand" => "h_swat", "eye" => "h_eye", "door" => "h_tear", "mem" => "h_mem",
                 _ => null,
             };
             if (id == null || PlayerPrefs.GetInt("DLD_hint_" + id, 0) == 1) return;
@@ -366,6 +374,13 @@ namespace DLD.Play
             PlayerPrefs.SetInt("DLD_lessonDone", 1);
             foreach (var k in new[] { "h_step", "h_gaze", "h_push", "h_eye", "h_tear" }) PlayerPrefs.SetInt("DLD_hint_" + k, 1);
             PlayerPrefs.Save(); queue.Clear(); if (hintT > 0) hintT = .001f;
+        }
+
+        /// <summary>拿到一张记忆胶片：一行“记忆 N / 12”</summary>
+        public void MemoryGot(int n)
+        {
+            if (mcZh == null || n < 1 || n > mcZh.Length) return;
+            queue.Enqueue(new TipCard { text = (UILang.Chinese ? mcZh : mcEn)[n - 1], dur = 3f });
         }
 
         public void ShowFloor(int idx) { queue.Clear(); oob = false; queue.Enqueue(new TipCard { text = (UILang.Chinese ? floorZh : floorEn)[idx], dur = 3f, big = true }); }

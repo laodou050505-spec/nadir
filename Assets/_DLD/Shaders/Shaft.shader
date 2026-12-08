@@ -24,6 +24,7 @@ Shader "DLD/Shaft"
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+            float4 _DLDShaftTint;
             float _DLDLevel; float4 _DLDShaft;   // x 井口世界 y，y 层高，z 灯到井心的距离，w 井壁红光强度
             float _DLDEyeY;
             CBUFFER_START(UnityPerMaterial)
@@ -67,7 +68,7 @@ Shader "DLD/Shaft"
                 half topFade = saturate((d - 0.3) / 7.0); topFade *= topFade;
                 half3 spill = half3(0.17, 0.25, 0.25) * exp(-d * 0.62) * (1.0 - saturate(n.y) * 0.85);   // 大厅的光从破洞渗下去：井口下几米看得见，然后沉入黑暗
                 half level = lerp(0.15, 1, _DLDLevel);
-                half3 col = albedo * (spill + cool * exp(-d * 0.035) * (0.25 + topFade) + warm * half3(1.0, 0.5, 0.2) * 0.3 * fade) * level;
+                half3 col = albedo * (spill + cool * exp(-d * 0.035) * (0.25 + topFade) + warm * half3(1.0, 0.5, 0.2) * (half3)_DLDShaftTint.rgb * 0.3 * fade) * level;
                 float3 h = normalize(viewDir + float3(0, 1, 0));
                 col += _Spec * pow(saturate(dot(n, h)), 30.0) * half3(0.5, 0.4, 0.3) * saturate(dot(warm, half3(1, 1, 1)) * 0.6) * fade * level * 0.4;   // 只有灯照到的地方才有高光
                 float alive0 = 1;
@@ -76,7 +77,7 @@ Shader "DLD/Shaft"
                     float ang = atan2(i.positionWS.z, i.positionWS.x);
                     float k = abs(i.positionWS.x) > abs(i.positionWS.z) ? (i.positionWS.x > 0 ? 0 : 1) : (i.positionWS.z > 0 ? 2 : 3);
                     alive0 = step(0.26, hash(floor((d + 0.5 * H) / H) * 4.0 + k)) * step(1.5, floor((d + 0.5 * H) / H));
-                    col = lerp(half3(0.015, 0.012, 0.01), _EmissionColor.rgb * pow(fade, 0.5) * level, alive0);
+                    col = lerp(half3(0.015, 0.012, 0.01), _EmissionColor.rgb * (half3)_DLDShaftTint.rgb * pow(fade, 0.5) * level, alive0);
                 }
                 // 那只眼沿井升上来：它附近的井壁被映红
                 col += half3(0.34, 0.018, 0.006) * albedo * _DLDShaft.w * exp(-max(i.positionWS.y - _DLDEyeY, 0.0) * 0.34 - max(_DLDEyeY - i.positionWS.y, 0.0) * 0.5) * saturate((d - 2.0) / 6.0);

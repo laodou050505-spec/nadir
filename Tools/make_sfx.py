@@ -160,4 +160,7 @@ save('hum_loop', loop(hum*(1+.06*np.sin(2*np.pi*.13*t))), .4)
 n = int(16*SR); t = np.arange(n)/SR
 wind = band(pink(n), 40, 260)*(1+.4*np.sin(2*np.pi*.11*t))+band(pink(n), 300, 900)*.1*(1+.8*np.sin(2*np.pi*.07*t+1))
 save('abyss_loop', loop(wind+np.sin(2*np.pi*43*t)*.25, 2.5), .7)
+# ── 记忆胶片（12-08 故事线）：浮起时一段冷的玻璃泛音，慢慢起；拿到时两个轻的八音盒音 + 胶片滑过的沙声 ──
+save('mem_spawn', verb(mix(*[(tone(f, f*1.004, 2.6, .22, .9), i*.35) for i, f in enumerate((659, 988, 1319))], (noise(2.2, 4200, 2., .05, .8), .2)), 3.2, .55, 4200), .3)
+save('mem_get', verb(mix((tone(1568, 1568, 1.6, .4, .004, 'tri'), 0), (tone(1175, 1175, 2.0, .34, .004, 'tri'), .28), (noise(.5, 2600, 1.2, .12, .06, sweep=900), .02)), 2.6, .5, 5200), .45)
 print('ok', len(list(OUT.glob('*.wav'))))

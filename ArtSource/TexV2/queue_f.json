@@ -1,0 +1,79 @@
+[
+ {
+  "name": "fl_lino",
+  "model": "banana_pro",
+  "aspect": "1:1",
+  "size": "2K",
+  "prompt": "Top-down flat orthographic material scan of a 3 meter wide section of old hospital corridor sheet vinyl linoleum floor, muted grey-green with faint mottled marbling, long heat-welded seam lines, decades of scuffs, faint grey rubber wheel tracks from gurneys running lengthwise, dull matte worn areas and slightly glossy areas, small nicks, fine dry dust settled in low areas. Dry and brittle. No mold, no fungus, no black spots, no slime, no wet stains, no rust, no holes, no text, no logos. Even diffuse lighting, no perspective, no shadows of objects, fills the entire frame edge to edge."
+ },
+ {
+  "name": "fl_vct",
+  "model": "banana_pro",
+  "aspect": "1:1",
+  "size": "2K",
+  "prompt": "Top-down flat orthographic material scan of old hospital ward floor made of vinyl composition tiles, exactly 12 by 12 square tiles in a perfectly straight grid filling the frame, pale beige-grey tiles with fine darker speckles, slight color difference between tiles, a few slightly lifted or chipped tile corners, worn dull scuffs, thin dark joint lines, fine dry dust. Dry and brittle. No mold, no fungus, no black spots, no slime, no wet stains, no rust, no holes, no text, no logos. Even diffuse lighting, no perspective, no shadows of objects, fills the entire frame edge to edge."
+ },
+ {
+  "name": "fl_checker",
+  "model": "banana_pro",
+  "aspect": "1:1",
+  "size": "2K",
+  "prompt": "Top-down flat orthographic material scan of old waiting room floor made of vinyl tiles in a checkerboard pattern, exactly 12 by 12 square tiles in a perfectly straight grid filling the frame, alternating faded dusty sage green and faded cream tiles, heavily worn and scuffed, some chipped corners, a few tiles slightly discolored, thin joint lines, fine dry dust film. Dry and brittle. No mold, no fungus, no black spots, no slime, no wet stains, no rust, no holes, no text, no logos. Even diffuse lighting, no perspective, no shadows of objects, fills the entire frame edge to edge."
+ },
+ {
+  "name": "fl_surgery",
+  "model": "banana_pro",
+  "aspect": "1:1",
+  "size": "2K",
+  "prompt": "Top-down flat orthographic material scan of old operating theatre floor made of small square glazed ceramic tiles, exactly 20 by 20 tiles in a perfectly straight grid filling the frame, pale muted mint green glaze, light grey grout, fine crazing in the glaze, a few chipped tiles, matte worn areas, dry dust film. Dry and brittle. No mold, no fungus, no black spots, no slime, no wet stains, no rust, no holes, no text, no logos. Even diffuse lighting, no perspective, no shadows of objects, fills the entire frame edge to edge."
+ },
+ {
+  "name": "fl_parquet",
+  "model": "banana_pro",
+  "aspect": "1:1",
+  "size": "2K",
+  "prompt": "Top-down flat orthographic material scan of a 3 meter wide section of old chapel floor made of worn oak parquet in a herringbone pattern, warm faded brown wood with grey weathering, scratched and dull varnish worn away in a walking path, a few loose or slightly raised blocks, dark thin gaps between blocks, fine dry dust. Dry and brittle. No mold, no fungus, no black spots, no slime, no wet stains, no rust, no holes, no text, no logos. Even diffuse lighting, no perspective, no shadows of objects, fills the entire frame edge to edge."
+ },
+ {
+  "name": "fl_rubber",
+  "model": "banana_pro",
+  "aspect": "1:1",
+  "size": "2K",
+  "prompt": "Top-down flat orthographic material scan of a 3 meter wide section of old dark charcoal grey studded rubber floor, small round raised studs in an even regular pattern, worn shiny on top of studs and dull matte between them, scuffs and long scratches, fine pale dry dust in the low areas. Dry and brittle. No mold, no fungus, no black spots, no slime, no wet stains, no rust, no holes, no text, no logos. Even diffuse lighting, no perspective, no shadows of objects, fills the entire frame edge to edge."
+ },
+ {
+  "name": "fl_hex",
+  "model": "banana_pro",
+  "aspect": "1:1",
+  "size": "2K",
+  "prompt": "Top-down flat orthographic material scan of old hospital floor made of small white unglazed hexagonal porcelain mosaic tiles in an even honeycomb pattern filling the frame, slightly yellowed off-white tiles, a few grey tiles, darker grey grout lines, hairline cracks, a few missing chips, dull and dry, fine dust film. Dry and brittle. No mold, no fungus, no black spots, no slime, no wet stains, no rust, no holes, no text, no logos. Even diffuse lighting, no perspective, no shadows of objects, fills the entire frame edge to edge."
+ },
+ {
+  "name": "fl_epoxy",
+  "model": "banana_pro",
+  "aspect": "1:1",
+  "size": "2K",
+  "prompt": "Top-down flat orthographic material scan of a 3 meter wide section of old worn grey epoxy painted concrete floor in a service area, paint worn through in patches showing pale raw concrete, long faint scrape marks, small paint flakes, faded patched areas with slightly different grey, dry dust. Dry and brittle. No mold, no fungus, no black spots, no slime, no wet stains, no rust, no holes, no text, no logos. Even diffuse lighting, no perspective, no shadows of objects, fills the entire frame edge to edge."
+ },
+ {
+  "name": "fl_concrete",
+  "model": "banana_pro",
+  "aspect": "1:1",
+  "size": "2K",
+  "prompt": "Top-down flat orthographic material scan of a 3 meter wide section of old basement concrete floor slab, smooth troweled grey concrete with darker swirl marks, one straight saw-cut expansion joint across the middle, long dry hairline cracks, small chipped pits, pale dry dust and grit. Dry and brittle. No mold, no fungus, no black spots, no slime, no wet stains, no rust, no holes, no text, no logos. Even diffuse lighting, no perspective, no shadows of objects, fills the entire frame edge to edge."
+ },
+ {
+  "name": "fl_tread",
+  "model": "banana_pro",
+  "aspect": "1:1",
+  "size": "2K",
+  "prompt": "Top-down flat orthographic material scan of a 3 meter wide section of old steel diamond tread plate floor in a boiler room, raised diamond pattern in an even regular grid, dull dark grey steel with worn bright metal on the raised diamonds, old flaking dark grey paint between them, scuffs, fine dry dust. No rust. Dry and brittle. No mold, no fungus, no black spots, no slime, no wet stains, no rust, no holes, no text, no logos. Even diffuse lighting, no perspective, no shadows of objects, fills the entire frame edge to edge."
+ },
+ {
+  "name": "fl_rock",
+  "model": "banana_pro",
+  "aspect": "1:1",
+  "size": "2K",
+  "prompt": "Top-down flat orthographic material scan of a 3 meter wide section of a narrow dry mountain path at dawn, packed grey granite gravel and small angular stones, a few larger flat rock slabs, dry dust, a few dry brown pine needles, cold muted colors. Natural and realistic, low contrast. Dry and brittle. No mold, no fungus, no black spots, no slime, no wet stains, no rust, no holes, no text, no logos. Even diffuse lighting, no perspective, no shadows of objects, fills the entire frame edge to edge."
+ }
+]

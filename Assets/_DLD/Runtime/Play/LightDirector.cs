@@ -13,13 +13,14 @@ namespace DLD.Play
         public SceneLook look; public AudioDirector sound; public Renderer dim;
         float cur = 1;
 
-        class Tube { public Renderer r; public int slot; public Color on; public Renderer haze; public float hazePower; public Vector3 pos; }
+        class Tube { public Renderer r; public int slot; public Color on, baseOn; public Renderer haze; public float hazePower; public Color hazeCol; public Vector3 pos; }
+        Color tint = Color.white;
         List<Tube> tubes; Tube active; Transform cam;
         readonly List<(float level, float dur)> pattern = new();
         int step; float stepT, next = -1, shown = 1;
         Tube dreadTube; float dreadTubeK = 1, dreadSearch;      // 黑影旁边那盏：跟着黑影的远近慢慢暗下去
         MaterialPropertyBlock mpb;
-        static readonly int Emission = Shader.PropertyToID("_EmissionColor"), Power = Shader.PropertyToID("_Power"), Flick = Shader.PropertyToID("_DLDFlick");
+        static readonly int Emission = Shader.PropertyToID("_EmissionColor"), Power = Shader.PropertyToID("_Power"), Flick = Shader.PropertyToID("_DLDFlick"), HazeCol = Shader.PropertyToID("_Color");
 
         /// <summary>找出所有亮着的灯管，以及挂在它下面的光雾</summary>
         void Find()
@@ -30,14 +31,14 @@ namespace DLD.Play
             {
                 var ms = r.sharedMaterials;
                 for (int i = 0; i < ms.Length; i++)
-                    if (ms[i] && ms[i].name == "K_tubeOn") { tubes.Add(new Tube { r = r, slot = i, on = ms[i].GetColor(Emission), pos = r.bounds.center }); break; }
+                    if (ms[i] && ms[i].name == "K_tubeOn") { var c0 = ms[i].GetColor(Emission); tubes.Add(new Tube { r = r, slot = i, on = c0 * tint, baseOn = c0, pos = r.bounds.center }); break; }
                 if (r.sharedMaterial && r.sharedMaterial.name == "K_haze") hazes.Add(r);
             }
             foreach (var t in tubes)
             {
                 float best = 1.2f;
                 foreach (var h in hazes) { float d = Vector3.Distance(h.transform.position, t.pos); if (d < best) { best = d; t.haze = h; } }
-                if (t.haze) t.hazePower = t.haze.sharedMaterial.GetFloat(Power);
+                if (t.haze) { t.hazePower = t.haze.sharedMaterial.GetFloat(Power); t.hazeCol = t.haze.sharedMaterial.GetColor(HazeCol); }
             }
         }
 
@@ -99,7 +100,14 @@ namespace DLD.Play
             if (!t.r) return;
             var c = t.on * k; if (k < .1f) c += new Color(.06f, .02f, .01f) * (1 - k * 10);     // 灭了以后两头的灯丝还有一点暗红
             mpb.Clear(); mpb.SetColor(Emission, c); t.r.SetPropertyBlock(mpb, t.slot);
-            if (t.haze) { mpb.Clear(); mpb.SetFloat(Power, t.hazePower * k); t.haze.SetPropertyBlock(mpb); }
+            if (t.haze) { mpb.Clear(); mpb.SetFloat(Power, t.hazePower * k); mpb.SetColor(HazeCol, t.hazeCol * tint); t.haze.SetPropertyBlock(mpb); }
+        }
+
+        /// <summary>每层的灯管颜色（LayerDresser 调）：所有亮着的灯管和它下面的光雾一起换色</summary>
+        public void Tint(Color c)
+        {
+            tint = c; if (tubes == null) Find();
+            foreach (var t in tubes) { t.on = t.baseOn * c; if (t != active) Set(t, t == dreadTube ? dreadTubeK : 1); }
         }
 
         /// <summary>换层、回标题时把正在闪的灯恢复</summary>
@@ -152,7 +160,7 @@ namespace DLD.Play
             if (g.state == "play") target *= Mathf.Lerp(1, .8f, FigureField.Dread);      // 黑影逼近：整个大厅跟着暗一点
             cur = Mathf.Lerp(cur, target, 1 - Mathf.Exp(-dt * (sc.black > 0 ? 3 : 1.6f)));
             look.level = cur;
-            look.fogDensity = Mathf.Lerp(.05f, .09f, (float)g.L.decay);
+            look.fogDensity = Mathf.Lerp(.05f, .09f, (float)g.L.decay) * LayerDresser.FogK;
             if (sc.black > 0) StopFlicker(); else TickFlicker(dt, g, time);
         }
     }

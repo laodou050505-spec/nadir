@@ -11,6 +11,7 @@ namespace DLD.Play
         public override PlayerInput Poll(float dt)
         {
             if (root.game == null) return default;
+            if (root.game.floor == null) return last;      // 过裂隙、换层的那几秒还没有地板
             if (bound != root.game || bot == null || root.game.time < .01) { bound = root.game; bot = new BotBrain(root.game, BotBrain.Normal, 7); }
             last = bot.Step(dt);
             bot.After();

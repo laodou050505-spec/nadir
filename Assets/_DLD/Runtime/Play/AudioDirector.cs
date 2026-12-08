@@ -120,6 +120,9 @@ namespace DLD.Play
                 case "shard": Play("shard_get", U(e.shard.pos), .8f); break;
                 case "shardFade": Play("shard_fade", U(e.shard.pos), .6f); break;
                 case "shardLock": Play("gaze_lock", U(e.shard.pos), .5f); break;
+                case "memorySpawn": Play("mem_spawn", U(e.shard.pos), .7f, .02f); break;
+                case "memoryLock": Play("gaze_lock", U(e.shard.pos), .45f, .02f, .8f); break;
+                case "memory": Play("mem_get", U(e.shard.pos), .8f, .02f); break;
                 case "doorSpawn":
                     Play("tear_crack", P(e.tile), .8f, 0);
                     portal.transform.position = P(e.tile) + Vector3.up * 1.2f; portal.volume = 0; portal.Play();

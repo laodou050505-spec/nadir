@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace DLD.EditorTools
 {
-    public static class SceneBuilder
+    public static partial class SceneBuilder
     {
         const string ScenePath = "Assets/_DLD/Scenes/Main.unity";
         const string Tex = "Assets/_DLD/Art/Textures/";
@@ -188,11 +188,13 @@ namespace DLD.EditorTools
 
             look.ceilMap = BakeCeilMap(litLamps, look.ceilHalf);
             BuildProps(hallRoot);
+            var sets = BuildSets(hallRoot, mats);     // 12 层布景先全激活：散落的纸要避开所有布景
             BuildWear(hallRoot, mats);
             BuildDust(hallRoot);
             BuildActors();
             BuildFigurePrefab();
             PlayBuilder.Build(root, look);
+            BuildDresser(root, look, mats, sets);
 
             // 光照探针：大厅网格 + 每条走廊一串
             var lp = new GameObject("LightProbes").AddComponent<LightProbeGroup>(); lp.transform.SetParent(hallRoot, false);
@@ -513,48 +515,17 @@ namespace DLD.EditorTools
             k.Box("wood", new Vector3(-w + .35f, top, -.2f), new Vector3(-w + .75f, top + .32f, .12f));         // 病历架
             k.Box("void", new Vector3(.25f, top, -.14f), new Vector3(.55f, top + .07f, .08f));                    // 老电话
             k.Box("ceiling", new Vector3(1f, top, .02f), new Vector3(1.32f, top + .025f, .24f));                 // 一摞纸
-            var mats = Mats(); var go = Put("nursedesk", k.Save(KitBuilder.Dir + "NurseDesk.asset", true), mats, parent, pos, Quaternion.identity, true);
-            var lod = go.AddComponent<LODGroup>(); lod.SetLODs(new[] { new LOD(.005f, go.GetComponentsInChildren<Renderer>()) });      // 黑影按 LODGroup 收集障碍
+            // 12-08 起只属于第 1 层的布景：不进光照贴图（换层时会隐藏），用探针 + 接触阴影
+            Add(parent, k.Save(KitBuilder.Dir + "NurseDesk.asset", false), pos, 0);
         }
 
+        /// <summary>各层共用的：走廊尽头的双开门。其余家具按层放在 LayerSets 里</summary>
         static void BuildProps(Transform parent)
         {
             var root = new GameObject("Props").transform; root.SetParent(parent, false); poleMesh = null;
-            void P(string name, float height, float x, float z, float yaw, float gloss = .15f)
-            {
-                var pf = DLDArt.ImportP2(name, height, gloss);
-                if (!pf) { Debug.LogError("道具未就绪 " + name + "：场景里会缺这件道具"); return; }
-                var go = (GameObject)PrefabUtility.InstantiatePrefab(pf, root);
-                go.transform.SetLocalPositionAndRotation(new Vector3(x, 0, z), Quaternion.Euler(0, yaw, 0));
-                if (name == "ivstand") IvPole(go.transform);
-                foreach (var r in go.GetComponentsInChildren<MeshRenderer>())
-                {
-                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
-                    r.receiveGI = ReceiveGI.LightProbes;
-                    GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.ContributeGI);
-                }
-            }
-            // 大厅四角：贴墙摆放，中间留给玩家和黑影
-            BuildDesk(root, new Vector3(4.1f, 0, -5.72f));
-            P("medcart", 1.0f, -2.35f, -5.75f, 170);
-            P("bench", .85f, -3.9f, -5.75f, 0);
-            P("bench", .85f, -5.75f, -3.9f, 90);
-            P("gurney", .95f, 4.7f, 4.4f, 118);
-            P("ivstand", 1.9f, 5.4f, 3.0f, 30);
-            P("screen", 1.75f, -4.9f, 4.9f, 45);
-            P("cabinet", 1.95f, 5.9f, -3.75f, -90);
-            P("cabinet", 1.95f, -5.9f, 3.65f, 90);
-            P("wheelchair", 1.0f, -3.3f, 5.4f, 200);
-            // 走廊里
-            P("wheelchair", 1.0f, .85f, 21.5f, 195);
-            P("gurney", .95f, -.98f, -16f, -51);
-            P("ivstand", 1.9f, .98f, -13f, 60);
-            P("medcart", 1.0f, 18f, .95f, -90);
-            P("screen", 1.75f, -14f, -1.2f, 146);
-            // 走廊尽头的双开门
             for (int i = 0; i < 4; i++)
             {
-                var pf = DLDArt.ImportP2("warddoor", 2.5f, .12f); if (!pf) break;
+                var pf = DLDArt.ImportP2("warddoor", 2.5f, .12f); if (!pf) { Debug.LogError("道具未就绪 warddoor：场景里会缺这件道具"); break; }
                 var rot = Quaternion.Euler(0, 90 * i, 0);
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(pf, root);
                 go.transform.SetLocalPositionAndRotation(rot * new Vector3(0, 0, KitBuilder.HallHalf + KitBuilder.ArmBays * KitBuilder.Bay - .225f), rot * Quaternion.Euler(0, 180, 0));
@@ -579,7 +550,7 @@ namespace DLD.EditorTools
             for (int j = 0; j < 5; j++)
                 for (int i = 0; i < 5; i++)
                 {
-                    var off = new Vector2((float)R.NextDouble() * 4, (float)R.NextDouble() * 4);
+                    var off = new Vector2(R.Next(0, 6) * .75f, R.Next(0, 6) * .75f);     // 0.75 米（一块砖）的整数倍：每层换的网格地面，格子才落在砖缝上
                     var m = SlabMesh.Whole(s, .004f, off);
                     AssetDatabase.DeleteAsset(KitBuilder.Dir + $"Slabs/W{i}{j}.asset");
                     AssetDatabase.CreateAsset(m, KitBuilder.Dir + $"Slabs/W{i}{j}.asset");

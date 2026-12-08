@@ -66,6 +66,30 @@ MonoBehaviour:
   - end_l1_zh
   - end_l2_en
   - end_l2_zh
+  - end_l3_en
+  - end_l3_zh
+  - end_miss1_en
+  - end_miss1_zh
+  - end_miss10_en
+  - end_miss10_zh
+  - end_miss11_en
+  - end_miss11_zh
+  - end_miss2_en
+  - end_miss2_zh
+  - end_miss3_en
+  - end_miss3_zh
+  - end_miss4_en
+  - end_miss4_zh
+  - end_miss5_en
+  - end_miss5_zh
+  - end_miss6_en
+  - end_miss6_zh
+  - end_miss7_en
+  - end_miss7_zh
+  - end_miss8_en
+  - end_miss8_zh
+  - end_miss9_en
+  - end_miss9_zh
   - f_area0
   - f_area1
   - f_area2
@@ -153,6 +177,70 @@ MonoBehaviour:
   - lang_en
   - lang_zh
   - line
+  - mc1_en
+  - mc1_zh
+  - mc10_en
+  - mc10_zh
+  - mc11_en
+  - mc11_zh
+  - mc12_en
+  - mc12_zh
+  - mc2_en
+  - mc2_zh
+  - mc3_en
+  - mc3_zh
+  - mc4_en
+  - mc4_zh
+  - mc5_en
+  - mc5_zh
+  - mc6_en
+  - mc6_zh
+  - mc7_en
+  - mc7_zh
+  - mc8_en
+  - mc8_zh
+  - mc9_en
+  - mc9_zh
+  - mem_dot
+  - mem_edge
+  - mem_lost_en
+  - mem_lost_zh
+  - mem1_en
+  - mem1_zh
+  - mem10_en
+  - mem10_zh
+  - mem11_en
+  - mem11_zh
+  - mem12_en
+  - mem12_zh
+  - mem2_en
+  - mem2_zh
+  - mem3_en
+  - mem3_zh
+  - mem4_en
+  - mem4_zh
+  - mem5_en
+  - mem5_zh
+  - mem6_en
+  - mem6_zh
+  - mem7_en
+  - mem7_zh
+  - mem8_en
+  - mem8_zh
+  - mem9_en
+  - mem9_zh
+  - mfilm1
+  - mfilm10
+  - mfilm11
+  - mfilm12
+  - mfilm2
+  - mfilm3
+  - mfilm4
+  - mfilm5
+  - mfilm6
+  - mfilm7
+  - mfilm8
+  - mfilm9
   - mk_area
   - mk_btn
   - mk_floor
@@ -196,6 +284,12 @@ MonoBehaviour:
   - s_r3_zh
   - s_title_en
   - s_title_zh
+  - st_cap_en
+  - st_cap_zh
+  - st_p1_en
+  - st_p1_zh
+  - st_p2_en
+  - st_p2_zh
   - sub_en
   - sub_zh
   - tip_goal1_en
@@ -208,6 +302,8 @@ MonoBehaviour:
   - tip_h_eye_zh
   - tip_h_gaze_en
   - tip_h_gaze_zh
+  - tip_h_mem_en
+  - tip_h_mem_zh
   - tip_h_move_en
   - tip_h_move_zh
   - tip_h_over_en
@@ -283,6 +379,30 @@ MonoBehaviour:
   - {x: 935, y: 213}
   - {x: 1508, y: 171}
   - {x: 1387, y: 143}
+  - {x: 1355, y: 193}
+  - {x: 965, y: 167}
+  - {x: 842, y: 170}
+  - {x: 1045, y: 140}
+  - {x: 944, y: 170}
+  - {x: 1073, y: 140}
+  - {x: 928, y: 171}
+  - {x: 1064, y: 139}
+  - {x: 943, y: 170}
+  - {x: 1074, y: 141}
+  - {x: 939, y: 170}
+  - {x: 1069, y: 141}
+  - {x: 938, y: 169}
+  - {x: 1070, y: 143}
+  - {x: 937, y: 167}
+  - {x: 1067, y: 142}
+  - {x: 928, y: 170}
+  - {x: 1067, y: 140}
+  - {x: 936, y: 171}
+  - {x: 1069, y: 139}
+  - {x: 933, y: 169}
+  - {x: 1071, y: 143}
+  - {x: 929, y: 170}
+  - {x: 1071, y: 142}
   - {x: 322, y: 195}
   - {x: 322, y: 195}
   - {x: 322, y: 195}
@@ -370,6 +490,70 @@ MonoBehaviour:
   - {x: 223, y: 131}
   - {x: 301, y: 174}
   - {x: 1024, y: 48}
+  - {x: 611, y: 196}
+  - {x: 571, y: 129}
+  - {x: 649, y: 196}
+  - {x: 602, y: 129}
+  - {x: 628, y: 200}
+  - {x: 592, y: 129}
+  - {x: 665, y: 197}
+  - {x: 623, y: 129}
+  - {x: 648, y: 194}
+  - {x: 603, y: 129}
+  - {x: 640, y: 195}
+  - {x: 596, y: 129}
+  - {x: 641, y: 195}
+  - {x: 598, y: 129}
+  - {x: 643, y: 193}
+  - {x: 596, y: 130}
+  - {x: 632, y: 195}
+  - {x: 596, y: 129}
+  - {x: 636, y: 197}
+  - {x: 598, y: 129}
+  - {x: 632, y: 197}
+  - {x: 598, y: 131}
+  - {x: 630, y: 197}
+  - {x: 600, y: 129}
+  - {x: 64, y: 82}
+  - {x: 820, y: 1040}
+  - {x: 1536, y: 186}
+  - {x: 1189, y: 156}
+  - {x: 1936, y: 196}
+  - {x: 1327, y: 168}
+  - {x: 2668, y: 205}
+  - {x: 1568, y: 166}
+  - {x: 1662, y: 202}
+  - {x: 1218, y: 169}
+  - {x: 2672, y: 199}
+  - {x: 2073, y: 172}
+  - {x: 2030, y: 201}
+  - {x: 1566, y: 176}
+  - {x: 2403, y: 200}
+  - {x: 1823, y: 168}
+  - {x: 2715, y: 190}
+  - {x: 1940, y: 181}
+  - {x: 2295, y: 198}
+  - {x: 1699, y: 162}
+  - {x: 1819, y: 199}
+  - {x: 1713, y: 176}
+  - {x: 1835, y: 197}
+  - {x: 1453, y: 161}
+  - {x: 2605, y: 205}
+  - {x: 1700, y: 176}
+  - {x: 1692, y: 201}
+  - {x: 1316, y: 160}
+  - {x: 820, y: 1040}
+  - {x: 820, y: 1040}
+  - {x: 820, y: 1040}
+  - {x: 820, y: 1040}
+  - {x: 820, y: 1040}
+  - {x: 820, y: 1040}
+  - {x: 820, y: 1040}
+  - {x: 820, y: 1040}
+  - {x: 820, y: 1040}
+  - {x: 820, y: 1040}
+  - {x: 820, y: 1040}
+  - {x: 820, y: 1040}
   - {x: 322, y: 195}
   - {x: 439, y: 195}
   - {x: 159, y: 180}
@@ -413,6 +597,12 @@ MonoBehaviour:
   - {x: 1016, y: 144}
   - {x: 1226, y: 264}
   - {x: 919, y: 226}
+  - {x: 576, y: 137}
+  - {x: 232, y: 125}
+  - {x: 2496, y: 182}
+  - {x: 1921, y: 159}
+  - {x: 2175, y: 204}
+  - {x: 2072, y: 172}
   - {x: 726, y: 180}
   - {x: 476, y: 140}
   - {x: 2420, y: 190}
@@ -425,6 +615,8 @@ MonoBehaviour:
   - {x: 2095, y: 166}
   - {x: 2425, y: 182}
   - {x: 1646, y: 169}
+  - {x: 1902, y: 194}
+  - {x: 1760, y: 165}
   - {x: 581, y: 191}
   - {x: 836, y: 157}
   - {x: 639, y: 165}

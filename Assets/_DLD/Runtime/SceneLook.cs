@@ -9,6 +9,7 @@ namespace DLD
         [Range(0, 1)] public float level = 1;
         public Color fogColor = new Color(0.012f, 0.022f, 0.024f);
         public float fogDensity = 0.05f;
+        public Color lightTint = Color.white, shaftTint = Color.white;      // 每层的灯色：大厅灯光、竖井里的灯（LayerDresser 按层设）
         public Vector3 lampA = new Vector3(0, 2.8f, 0), lampB = new Vector3(0, 2.8f, 0);
         public Color lampColorA = new Color(0.62f, 0.8f, 0.76f), lampColorB = Color.black;
         public float lampPowerA = 3.2f, lampPowerB;
@@ -30,6 +31,7 @@ namespace DLD
             Shader.SetGlobalFloat("_DLDLevel", level);
             Shader.SetGlobalColor("_DLDFogColor", fogColor);
             Shader.SetGlobalFloat("_DLDFogDensity", fogDensity);
+            Shader.SetGlobalColor("_DLDLightTint", lightTint); Shader.SetGlobalColor("_DLDShaftTint", shaftTint);
             pos[0] = new Vector4(lampA.x, lampA.y, lampA.z, lampPowerA * lampFlicker);
             pos[1] = new Vector4(lampB.x, lampB.y, lampB.z, lampPowerB);
             col[0] = lampColorA; col[1] = lampColorB;

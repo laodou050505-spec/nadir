@@ -27,6 +27,8 @@ namespace DLD.Logic
         public bool cover; public V3?[] palm, fingertip, prevPalm = new V3?[2]; public bool[] pinching; public double[] speed, handAge; public V3[] vel;
         public AbyssHand grabbed; public ScareDirector scares; public ResultInfo result;
         public readonly HashSet<string> tipsShown = new();
+        // 记忆胶片：用自己的一串随机数，不打乱地砖、黑影和灯原来的节奏（同一种子的对局和以前一样）
+        public Shard memory; public bool memoryGot, memoryOn = true; double memoryDelay; Rng memRng;
 
         public Game(long seed = 1, string area = "medium", string mood = "normal") { this.seed = seed; this.area = area; this.mood = mood; }
 
@@ -59,6 +61,7 @@ namespace DLD.Logic
             cover = false; palm = new V3?[2]; prevPalm = new V3?[2]; fingertip = new V3?[2]; pinching = new bool[2]; speed = new double[2]; vel = new V3[2]; handAge = new double[2];
             tipsShown.Clear(); seq = 0; grabbed = null; result = null; pull = 0;
             scares = new ScareDirector(this);
+            memory = null; memoryGot = false; memRng = new Rng((seedOverride ?? seed) * 13 + idx * 101 + 7); memoryDelay = memRng.Range(Cfg.Memory.Delay);
             Emit(new GameEvent("layerStart") { idx = idx });
             if (tut == null) Tip("start");
         }
@@ -89,6 +92,7 @@ namespace DLD.Logic
             if (state != "play") return;
             UpdateStay(dt);
             UpdateShards(dt, input);
+            UpdateMemory(dt, input);
             UpdateDoor(dt, input);
             UpdateHands(dt);
             UpdateEye(dt, input);
@@ -287,6 +291,58 @@ namespace DLD.Logic
             }
             shards = shards.Where(s => !s.dead).ToList();
             if (door == null && collected >= L.shards && (tut == null || tut.DoorOK)) SpawnDoor();
+        }
+
+        // ───────── 记忆胶片 ─────────
+        // 收到三分之一的灯以后，过几秒在外圈某块砖上方浮起来；和灯一样盯住捏合隔空拉过来，或者直接伸手碰。
+        // 它不会消散，裂隙出现以后也还在，直到走进裂隙；砖塌了它照样浮在洞口上方（想拿就要冒一点险）
+        void UpdateMemory(double dt, in PlayerInput input)
+        {
+            if (!memoryOn || tut != null || memoryGot) return;
+            if (memory == null)
+            {
+                if (collected < Math.Max(1, (int)Math.Ceiling(L.shards * Cfg.Memory.After))) return;
+                memoryDelay -= dt; if (memoryDelay > 0) return;
+                SpawnMemory(); return;
+            }
+            var s = memory;
+            double a = input.hasGaze ? V3.AngleTo(input.gazeOrigin, V3.Norm(input.gazeDir), s.pos) : 9;
+            if (a < Cfg.Memory.GazeCone && !cover) s.gazeT = Math.Min(Cfg.Memory.GazeDwell + .3, s.gazeT + dt); else s.gazeT = Math.Max(0, s.gazeT - dt * 2);
+            bool locked = s.gazeT >= Cfg.Memory.GazeDwell;
+            if (locked && !s.locked) Emit(new GameEvent("memoryLock") { shard = s });
+            s.locked = locked;
+            if (s.pulled < 0 && locked)
+                for (int side = 0; side < 2; side++)
+                {
+                    int sd = side;
+                    if (pinching[side] && palm[side].HasValue && !shards.Any(o => o.pulled == sd)) { s.pulled = side; break; }
+                }
+            if (s.pulled >= 0 && (!pinching[s.pulled] || !palm[s.pulled].HasValue)) s.pulled = -1;
+            if (s.pulled >= 0)
+            {
+                var d = palm[s.pulled].Value - s.pos; double l = V3.Len(d);
+                if (l > 1e-3) { double k = Math.Min(l, Cfg.Memory.PullSpeed * dt) / l; s.pos.x += d.x * k; s.pos.y += d.y * k; s.pos.z += d.z * k; }
+            }
+            for (int side = 0; side < 2; side++)
+            {
+                bool nearPalm = palm[side].HasValue && V3.Dist(palm[side].Value, s.pos) < Cfg.Memory.Touch;
+                bool nearTip = fingertip[side].HasValue && V3.Dist(fingertip[side].Value, s.pos) < Cfg.Memory.Touch * .8;
+                if (nearPalm || nearTip) { memoryGot = true; memory = null; Emit(new GameEvent("memory") { shard = s, side = side, idx = layerIdx }); return; }
+            }
+        }
+
+        void SpawnMemory()
+        {
+            var fp = new V3(feet.x, 0, feet.z); double edge = floor.tiles.Max(t => Math.Max(Math.Abs(t.x), Math.Abs(t.z)));
+            // 外圈、在系统安全边界里、不是裂隙那块、离玩家至少一米；越远越可能
+            var cands = floor.tiles.Where(t => !t.door && Safe(t.x, t.z) && Math.Max(Math.Abs(t.x), Math.Abs(t.z)) > edge * .7 && V3.DistXZ(t.Pos, fp) >= 1.0 && !shards.Any(o => V3.DistXZ(o.pos, t.Pos) < .5)).ToList();
+            if (cands.Count == 0) cands = floor.tiles.Where(t => !t.door && Safe(t.x, t.z)).ToList();
+            if (cands.Count == 0) cands = floor.tiles.Where(t => !t.door).ToList();
+            var w = new List<(string, double)>();
+            for (int i = 0; i < cands.Count; i++) w.Add((i.ToString(), .2 + V3.DistXZ(cands[i].Pos, fp)));
+            var tile = cands[int.Parse(memRng.Weighted(w))];
+            memory = new Shard { id = -1, pos = new V3(tile.x, Cfg.Memory.Height, tile.z), life = double.PositiveInfinity, overHole = !Floor.Supportive(tile) };
+            Emit(new GameEvent("memorySpawn") { shard = memory, idx = layerIdx });
         }
 
         // ───────── 教学用 ─────────

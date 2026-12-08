@@ -14,6 +14,8 @@ namespace DLD.Logic
         public static class Feet { public const double EdgeTol = .12, FallGrace = .85, LeanBack = .22, OobMargin = .3; }
         public static class Fall { public const double Seq = 2.2, Invuln = 2.6, Wake = 2.2; public const int Lives = 3; }
         public static class Shard { public const double Touch = .14, GazeCone = .1, GazeDwell = .35, PullSpeed = 1.5, Life = 20, Flicker = 4; }
+        /// <summary>记忆胶片（12-08 加的故事线）：每层一张，收到一半灯之后浮起来，比灯大，好看好拿；拿不拿都不影响过关</summary>
+        public static class Memory { public const double Touch = .2, GazeCone = .15, GazeDwell = .35, PullSpeed = 1.3, Height = 1.18, After = .34; public static readonly double[] Delay = { 4, 9 }; }
         public static class Door
         {
             public const double Rise = 1.8, Enter = .35, ReadyAt = .5, GiveUp = 30;   // 拉开一半就够，剩下的自己裂开

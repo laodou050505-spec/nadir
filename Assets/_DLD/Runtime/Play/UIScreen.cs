@@ -22,6 +22,7 @@ namespace DLD.Play
         public void Tick(float dt)
         {
             if (!gameObject.activeSelf) return;
+            Collect();      // 还没 Show 过的屏（场景里默认开着）也可能先被 Tick
             bool gone = true;
             foreach (var i in items) { i.Tick(dt); gone &= i.Gone; }
             if (gone && !Open) gameObject.SetActive(false);
