@@ -51,6 +51,7 @@ Material:
     - _CrackK: 0
     - _Cull: 2
     - _DepthFade: 0
+    - _Dissolve: 0
     - _EmissLevel: 0
     - _FogK: 0
     - _Gloss: 0
@@ -60,7 +61,7 @@ Material:
     - _Grime: 0.8
     - _LevelResponse: 1
     - _NormalScale: 0.35
-    - _RimK: 0
+    - _RimK: 1.1
     - _Rough: 1
     - _SeepK: 0
     - _StencilComp: 8

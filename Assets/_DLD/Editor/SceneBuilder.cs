@@ -471,12 +471,19 @@ namespace DLD.EditorTools
             if (!pf) return;
             var tmp = GameObject.CreatePrimitive(PrimitiveType.Quad); var quad = tmp.GetComponent<MeshFilter>().sharedMesh; Object.DestroyImmediate(tmp);
             var cm = DLDArt.Mat("K_contact", "DLD/Contact", m => m.SetFloat("_Strength", .75f));
-            DLDArt.Mat("M_figure", "DLD/Lit", m => { m.SetColor("_BaseColor", new Color(.024f, .024f, .026f)); m.SetFloat("_Gloss", 0); m.SetFloat("_Rough", 1); m.SetFloat("_NormalScale", .35f); m.SetFloat("_FogK", 0); });   // 纯哑光：不反光、不进雾
+            DLDArt.Mat("M_figure", "DLD/Lit", m => { m.SetColor("_BaseColor", new Color(.024f, .024f, .026f)); m.SetFloat("_Gloss", 0); m.SetFloat("_Rough", 1); m.SetFloat("_NormalScale", .35f); m.SetFloat("_FogK", 0); m.SetFloat("_RimK", 1.1f); m.SetFloat("_Dissolve", 0); });   // 纯哑光：不反光、不进雾；一圈很淡的冷色轮廓光，暗处也分得清身形
             var go = (GameObject)PrefabUtility.InstantiatePrefab(pf);
             PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             var c = new GameObject("Contact"); c.transform.SetParent(go.transform, false);
             c.transform.SetLocalPositionAndRotation(new Vector3(0, .004f, 0), Quaternion.Euler(90, 0, 0)); c.transform.localScale = Vector3.one * .9f;
             c.AddComponent<MeshFilter>().sharedMesh = quad; var cr = c.AddComponent<MeshRenderer>(); cr.sharedMaterial = cm; cr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            // 12-08 黑影特效：身上的黑烟、脚下慢慢爬开的暗影，出现 / 离开时的溶解（FigureFx）
+            var body = go.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.gameObject != c).Cast<Renderer>().ToArray();
+            var st = new GameObject("Stain"); st.transform.SetParent(go.transform, false);
+            st.transform.SetLocalPositionAndRotation(new Vector3(0, .006f, 0), Quaternion.Euler(90, 0, 0)); st.transform.localScale = Vector3.one * 3.4f;
+            st.AddComponent<MeshFilter>().sharedMesh = quad; var sr = st.AddComponent<MeshRenderer>(); sr.sharedMaterial = DLDArt.Mat("K_figStain", "DLD/Stain"); sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; sr.receiveShadows = false;
+            var fx = go.AddComponent<FigureFx>(); fx.body = body; fx.stain = sr;
+            fx.smoke = FigureFx.MakeSmoke(go.transform, DLDArt.Mat("K_figSmoke", "DLD/Smoke"));
             PrefabUtility.SaveAsPrefabAsset(go, "Assets/_DLD/Prefabs/Figure.prefab"); Object.DestroyImmediate(go);
         }
 

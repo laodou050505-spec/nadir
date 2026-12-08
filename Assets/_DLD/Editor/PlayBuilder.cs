@@ -59,6 +59,11 @@ namespace DLD.EditorTools
             root.tiles.dust = BuildBreakDust(play);
             root.shards = Child<ShardField>(play, "Shards"); root.shards.prefab = Load("Shard.prefab");
             root.figures = Child<FigureField>(play, "Figures"); root.figures.prefab = Load("Figure.prefab");
+            root.figures.printMat = DLDArt.Mat("K_figPrint", "DLD/Stain", mt => mt.SetFloat("_Foot", 1));
+            // 黑影逼近时视野四周的压暗：相机上一个向内的球（和裂隙内部同一种做法）
+            var dv = GameObject.CreatePrimitive(PrimitiveType.Sphere); Object.DestroyImmediate(dv.GetComponent<Collider>()); dv.name = "Dread"; dv.transform.SetParent(camGO.transform, false); dv.transform.localScale = Vector3.one * .6f;
+            var dvr = dv.GetComponent<MeshRenderer>(); dvr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; dvr.receiveShadows = false; dvr.sharedMaterial = DLDArt.Mat("K_dread", "DLD/Dread"); dvr.enabled = false;
+            root.figures.dreadView = dvr;
             root.hands = Child<HandField>(play, "Hands"); root.hands.prefab = Load("Tentacle.prefab").GetComponent<Tentacle>();
             root.deepArms = Child<DeepArms>(play, "DeepArms"); root.deepArms.prefab = Load("Tentacle.prefab").GetComponent<Tentacle>();
 
@@ -292,6 +297,7 @@ namespace DLD.EditorTools
             f.tipIcon = Q(h, "Icon", "ic_h_step", null, new Vector3(0, .1f, 0), 0, 0, .68f); f.tipIconLang = f.tipIcon.GetComponent<UILang>();
             f.tipText = Q(h, "Text", "tip_h_step_zh", null, new Vector3(0, -.055f, 0), .22f); f.tipTextLang = f.tipText.GetComponent<UILang>();
             f.tipLine = Shape(h, "Rule", "line", new Vector3(0, -.125f, 0), new Vector2(.34f, .012f), .4f, 1, Ember, .8f);
+            f.tipBack = Shape(h, "Back", "veil", new Vector3(0, .015f, .015f), new Vector2(.9f, .44f), 0, 0, new Color(0, 0, 0, .7f), .6f, 0, 1); f.tipBackLang = f.tipBack.GetComponent<UILang>();      // 字后面的暗底（大小在 UIFlow 里按字算）
             f.hintKeys = new[] { "h_step", "h_gaze", "h_over", "h_swat", "h_push", "h_eye", "h_tear", "h_move", "oob", "goal1", "goal2", "h_enter", "h_wrist" };
             f.tipIcons = f.hintKeys.Select(k => k == "oob" || k == "goal1" || k == "goal2" || k == "h_enter" || k == "h_wrist" ? null : Tex("ic_" + k)).ToArray();
             f.tipZh = f.hintKeys.Select(k => Tex($"tip_{k}_zh")).ToArray(); f.tipEn = f.hintKeys.Select(k => Tex($"tip_{k}_en")).ToArray();

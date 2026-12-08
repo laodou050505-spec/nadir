@@ -13,7 +13,8 @@ namespace DLD.Play
         public GameRoot root; public UIScreen cover, safety, menu, pageMain, pageOpts, hint; public MeshRenderer coverBack;
         public Transform menuRoot, nearSafety, nearMenu;
         public UIButton safetyGo, safetyLang, langBtn, beginBtn, enterBtn, backBtn, lessonBtn, boundBtn, quitBtn, pauseBtn, resumeBtn, toTitleBtn; public UIScreen pauseChip, pauseMenu; public UIItem[] capModes; public GameObject[] floorRow; public Transform rowB; public UIButton[] modes, areas, floors;
-        public UIItem capArea, capNofit, capSmall, capBound, capSit, handsNote, countdown, tipIcon, tipText, tipLine, ripple, reticle;
+        public UIItem capArea, capNofit, capSmall, capBound, capSit, handsNote, countdown, tipIcon, tipText, tipLine, tipBack, ripple, reticle;
+        public UILang tipBackLang;      // 提示字后面的柔和暗底：大小跟着这一条字走
         public UILang tipIconLang, tipTextLang;
         public Transform titleRoot, rippleRoot, reticleRoot; public MeshRenderer areaLine; public UILang[] pips;
         public Texture2D[] pipTex, tipIcons, tipZh, tipEn, floorZh, floorEn; public string[] hintKeys;
@@ -65,6 +66,7 @@ namespace DLD.Play
             langBtn.onPress = safetyLang.onPress = () => { if (pendingLang) return; pendingLang = true; if (state == "menu") { menu.Hide(); pageMain.Hide(); } else safety.Hide(); };
             Relang();
             lampBar.HideNow(); wristLamps.HideNow(); foreach (var r in lampSlots) r.enabled = false; foreach (var r in wristSlots) r.enabled = false;
+            if (root.ending && root.ending.card) root.ending.card.HideNow();
             pauseChip.HideNow(); pauseMenu.HideNow(); cover.HideNow(); safety.HideNow(); menu.HideNow(); pageMain.HideNow(); pageOpts.HideNow(); hint.HideNow(); areaLine.enabled = false; SetBack(0);
             ripple.Show(false); ripple.Snap(); reticle.Show(false); reticle.Snap(); handsNote.Show(false); handsNote.Snap(); root.ApplyMode(mode);
 #if UNITY_EDITOR
@@ -570,6 +572,12 @@ namespace DLD.Play
                 tipTextLang.zh = q.text; tipTextLang.en = null; tipTextLang.Apply();
                 tipIcon.gameObject.SetActive(q.icon != null);
                 if (q.icon) { tipIconLang.zh = q.icon; tipIconLang.Apply(); }
+                if (tipBackLang)
+                {
+                    float tw = tipText.transform.localScale.x, th = tipText.transform.localScale.y; bool ic = q.icon != null;
+                    tipBackLang.size = new Vector2(tw * 1.3f + .14f, ic ? .44f : th * 1.7f + .12f);
+                    tipBackLang.anchor = new Vector3(0, ic ? .015f : -.07f, .015f); tipBackLang.Apply();
+                }
                 var c0 = root.cam.transform; var f0 = Vector3.ProjectOnPlane(c0.forward, Vector3.up).normalized;
                 hintPos = c0.position + f0 * HintDist + Vector3.up * HintLift;
                 hint.Show();
@@ -577,12 +585,18 @@ namespace DLD.Play
             if (hintT > 0)
             {
                 hintT -= dt;
-                // 懒跟随：左右跟着头转；上下最多压到水平线下约 15°。玩家几乎一直低头看地砖，
-                // 提示不能跟下去盖在地板上，而是停在视野上方、远处墙面的高度，低头时也还看得到
-                var c = root.cam.transform; var look = c.forward; float py = Mathf.Clamp(look.y, -.26f, .1f);
+                // 懒跟随：左右跟着头转；上下最低只到水平线下 6°。玩家几乎一直低头看地砖，
+                // 提示字绝不能跟下去叠在地面前（12-08 PICO 评审和用户都指出“地砖上有一段字看不清”）：
+                // 水平线下 6° 的视线要到 15 米外才碰到地面，身后是墙；字后面还垫一块暗底，任何背景上都读得清
+                var c = root.cam.transform; var look = c.forward; float py = Mathf.Clamp(look.y, -.105f, .14f);
                 var f = new Vector3(look.x, 0, look.z); f = f.sqrMagnitude > .01f ? f.normalized * Mathf.Sqrt(1 - py * py) : c.up * -1; f.y = py;
                 var want = c.position + f * HintDist + Vector3.up * HintLift;
                 hintPos = Vector3.Lerp(hintPos, want, 1 - Mathf.Exp(-dt * 1.8f));
+                // 懒跟随在快速转身、走动时会落后：每一帧都再保证一次——相对眼睛不低于水平线下 6°、离眼不近于 1.2 米
+                var rel = hintPos - c.position; float dist = Mathf.Max(rel.magnitude, 1.2f);
+                var flat = new Vector3(rel.x, 0, rel.z); flat = flat.sqrMagnitude > 1e-4f ? flat.normalized : new Vector3(look.x, 0, look.z).normalized;
+                float sy = Mathf.Clamp(rel.y / Mathf.Max(rel.magnitude, 1e-4f), -.105f, .5f);
+                hintPos = c.position + (flat * Mathf.Sqrt(1 - sy * sy) + Vector3.up * sy) * dist;
                 hint.transform.position = hintPos; hint.transform.rotation = Quaternion.LookRotation(hintPos - c.position);
                 if (hintT <= 0) hint.Hide();
             }

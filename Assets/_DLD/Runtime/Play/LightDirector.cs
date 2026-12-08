@@ -17,6 +17,7 @@ namespace DLD.Play
         List<Tube> tubes; Tube active; Transform cam;
         readonly List<(float level, float dur)> pattern = new();
         int step; float stepT, next = -1, shown = 1;
+        Tube dreadTube; float dreadTubeK = 1, dreadSearch;      // 黑影旁边那盏：跟着黑影的远近慢慢暗下去
         MaterialPropertyBlock mpb;
         static readonly int Emission = Shader.PropertyToID("_EmissionColor"), Power = Shader.PropertyToID("_Power"), Flick = Shader.PropertyToID("_DLDFlick");
 
@@ -70,6 +71,29 @@ namespace DLD.Play
             return best;
         }
 
+        Tube Nearest(Vector3 p, float within)
+        {
+            Tube best = null; float bd = within;
+            foreach (var t in tubes) { if (!t.r || !t.r.gameObject.activeInHierarchy) continue; var d = t.pos - p; d.y = 0; float m = d.magnitude; if (m < bd) { bd = m; best = t; } }
+            return best;
+        }
+
+        /// <summary>离最近那个黑影最近的灯管：黑影越近玩家，它越暗（最暗到四成）；黑影走开再慢慢亮回来</summary>
+        void TickDreadTube(float dt, float time)
+        {
+            if (time >= dreadSearch)
+            {
+                dreadSearch = time + .5f;
+                var t = FigureField.Dread > .05f ? Nearest(FigureField.DreadPos, 4.5f) : null;
+                if (t == active) t = null;
+                if (t != dreadTube && dreadTubeK > .97f) { if (dreadTube != null) Set(dreadTube, 1); dreadTube = t; }
+            }
+            if (dreadTube == null) return;
+            float want = dreadTube == active ? 1 : Mathf.Lerp(1, .4f, FigureField.Dread);
+            dreadTubeK = Mathf.MoveTowards(dreadTubeK, want, dt * .6f);
+            if (dreadTube != active) Set(dreadTube, dreadTubeK);
+        }
+
         void Set(Tube t, float k)
         {
             if (!t.r) return;
@@ -81,6 +105,7 @@ namespace DLD.Play
         /// <summary>换层、回标题时把正在闪的灯恢复</summary>
         public void StopFlicker()
         {
+            if (dreadTube != null) { Set(dreadTube, 1); dreadTube = null; dreadTubeK = 1; }
             if (active != null) Set(active, 1);
             active = null; shown = 1; Shader.SetGlobalVector(Flick, Vector4.zero);
         }
@@ -89,10 +114,15 @@ namespace DLD.Play
         {
             if (tubes == null) Find();
             if (next < 0) next = time + Random.Range(6f, 12f);
+            TickDreadTube(dt, time);
+            // 黑影走近时灯更容易出毛病，而且出毛病的是它旁边那盏
+            if (FigureField.Dread > .45f && active == null) next = Mathf.Min(next, time + Random.Range(2.5f, 5f));
             if (active == null && time >= next && g.scares.black <= 0 && g.state == "play")
             {
                 if (!cam && Camera.main) cam = Camera.main.transform;
-                active = cam ? Pick(cam.position, cam.forward) : null;
+                active = FigureField.Dread > .45f ? Nearest(FigureField.DreadPos, 6) : null;
+                if (active == null) active = cam ? Pick(cam.position, cam.forward) : null;
+                if (active == dreadTube) { dreadTube = null; dreadTubeK = 1; }
                 if (active != null) { Plan(); sound?.Play("lamp_tick", active.pos, .6f, .12f, 1, 0, 0, 2.5f); }
                 next = time + Random.Range(14f, 30f);      // 时不时来一下，不频繁
             }
@@ -119,6 +149,7 @@ namespace DLD.Play
             if (sc.black > 0) target = .035f;
             else if (sc.pending != null && sc.pending.kind == "blackout") target = baseLevel * Mathf.Lerp(.45f, 1f, (float)(sc.pending.t / sc.pending.dur)) * (1 + Mathf.Sin(time * 11) * .05f);
             if (g.eye.phase == "open") target *= .78f; else if (g.eye.phase == "warn") target *= .9f;
+            if (g.state == "play") target *= Mathf.Lerp(1, .8f, FigureField.Dread);      // 黑影逼近：整个大厅跟着暗一点
             cur = Mathf.Lerp(cur, target, 1 - Mathf.Exp(-dt * (sc.black > 0 ? 3 : 1.6f)));
             look.level = cur;
             look.fogDensity = Mathf.Lerp(.05f, .09f, (float)g.L.decay);

@@ -14,7 +14,7 @@ namespace DLD.Play
         public bool Shown => on && k > .5f;
         public bool Gone => !on && k <= 0;
         public void Show(bool v, float extra = 0) { if (v == on) return; on = v; wait = v ? Mathf.Max(0, delay + extra) : 0; }
-        public void Snap() { k = on ? 1 : 0; }
+        public void Snap() { k = on ? 1 : 0; if (r) r.enabled = k > .001f; }      // 立刻收起的元素连渲染器一起关掉（否则一直开着，只是显影为 0）
 
         public void Tick(float dt)
         {

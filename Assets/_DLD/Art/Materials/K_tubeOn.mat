@@ -52,6 +52,7 @@ Material:
     - _CrackK: 0
     - _Cull: 2
     - _DepthFade: 0
+    - _Dissolve: 0
     - _EmissLevel: 1
     - _FogK: 1
     - _Gloss: 0.1

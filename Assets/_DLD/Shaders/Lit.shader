@@ -39,6 +39,7 @@ Shader "DLD/Lit"
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("剔除", Float) = 2
         _RimK ("补光和轮廓光（触手）", Float) = 0
         _FogK ("受雾影响", Float) = 1
+        _Dissolve ("溶解（黑影从影子里出现 / 散掉）", Range(0,1)) = 0
         [IntRange] _StencilRef ("Stencil 值", Range(0,255)) = 0
         [Enum(UnityEngine.Rendering.CompareFunction)] _StencilComp ("Stencil 比较", Float) = 8
     }
@@ -61,7 +62,7 @@ Shader "DLD/Lit"
         TEXTURE2D(_DLDCeilMap); SAMPLER(sampler_DLDCeilMap); float4 _DLDCeil;   // x 天花高度 y 图覆盖的半边长
         CBUFFER_START(UnityPerMaterial)
         float4 _BaseMap_ST; half4 _BaseColor; half4 _EmissionColor; half _RimK, _FogK;
-        half _Cavity, _AntiTile, _Grime, _WearK, _DepthFade; half4 _MinLight; float _UV2Scale; float4 _UV2Off; half _NormalScale, _Gloss, _Rough, _CeilRefl, _Grid, _LevelResponse, _SeepK, _EmissLevel, _CrackK; float _GridSize, _GridOff; float4 _CrackRect; half4 _CrackCol;
+        half _Cavity, _AntiTile, _Grime, _WearK, _DepthFade; half4 _MinLight; float _UV2Scale; float4 _UV2Off; half _NormalScale, _Gloss, _Rough, _CeilRefl, _Grid, _LevelResponse, _SeepK, _EmissLevel, _CrackK; float _GridSize, _GridOff; float4 _CrackRect; half4 _CrackCol; half _Dissolve;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -96,6 +97,15 @@ Shader "DLD/Lit"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+                // 溶解：按模型 UV 上的噪声 + 离地高度逐渐剔除。数值升高时头先散、脚最后散；降回 0 时从脚往上长出来
+                half dissolveEdge = 0;
+                if (_Dissolve > 0.001)
+                {
+                    float hy = saturate((i.positionWS.y - UNITY_MATRIX_M._m13) / 2.4);
+                    half dn = SAMPLE_TEXTURE2D(_DLDNoise, sampler_DLDNoise, i.uv * 3.1).r * 0.55 + (1.0 - hy) * 0.45;
+                    clip(dn - _Dissolve * 1.02);
+                    dissolveEdge = 1.0 - saturate((dn - _Dissolve * 1.02) / 0.05);
+                }
                 // 世界空间的大尺度噪声：同时用于防重复和老化，墙和地都能用
                 float2 wp = i.positionWS.xz + i.positionWS.y * float2(0.71, 0.37);
                 half macro = SAMPLE_TEXTURE2D(_DLDNoise, sampler_DLDNoise, wp * 0.047).r;
@@ -210,6 +220,7 @@ Shader "DLD/Lit"
                 half3 col = (albedo * diffuseLight + (spec + refl) * (1 - saturate(line_grid))) * level;
                 col += SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, i.uv).rgb * _EmissionColor.rgb * lerp(1.0, _DLDLevel, _EmissLevel);
                 col += crackGlow + seep * _DLDSeep.rgb;
+                col = lerp(col, half3(0.1, 0.105, 0.12) * level, dissolveEdge * 0.85);
                 float dist = distance(GetCameraPositionWS(), i.positionWS);
                 col = lerp(col, lerp(_DLDFogColor.rgb, col, exp(-dist * _DLDFogDensity)), _FogK);
                 return half4(col, 1);
