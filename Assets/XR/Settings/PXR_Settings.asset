@@ -17,4 +17,4 @@ MonoBehaviour:
   systemDisplayFrequency: 0
   optimizeBufferDiscards: 1
   enableAppSpaceWarp: 0
-  systemSplashScreen: {fileID: 0}
+  systemSplashScreen: {fileID: 2800000, guid: 3d3e1990a38a94421a0fc2139e6e8379, type: 3}
