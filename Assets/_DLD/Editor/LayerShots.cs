@@ -97,5 +97,66 @@ namespace DLD.EditorTools
             }
             sb.Insert(0, $"问题 {bad}\n"); System.IO.File.WriteAllText("/tmp/dld_setaudit.txt", sb.ToString()); return sb.ToString();
         }
+
+        /// <summary>每层渲染开销统计（困难模式整座医院）：渲染器数、三角面、材质种类、投影物件、实时灯；布景单独列出</summary>
+        public static string Stats()
+        {
+            var d = Object.FindFirstObjectByType<DLD.Play.LayerDresser>(FindObjectsInactive.Include);
+            var hosp = GameObject.Find("World/Hospital");
+            var sb = new System.Text.StringBuilder();
+            for (int L = 0; L < d.themes.Length; L++)
+            {
+                d.Apply(L);
+                int rn = 0, sr = 0, cast = 0; long tri = 0, stri = 0; var mats = new System.Collections.Generic.HashSet<Material>();
+                var lower = new System.Collections.Generic.HashSet<Renderer>();      // LOD1 以下的渲染器同一时刻不会和 LOD0 一起画
+                foreach (var lg in hosp.GetComponentsInChildren<LODGroup>(false)) { var ls = lg.GetLODs(); for (int k = 1; k < ls.Length; k++) foreach (var r in ls[k].renderers) if (r) lower.Add(r); }
+                foreach (var r in hosp.GetComponentsInChildren<Renderer>(false))
+                {
+                    if (!r.enabled || lower.Contains(r)) continue; rn++;
+                    var mf = r.GetComponent<MeshFilter>(); long t = 0;
+                    if (mf && mf.sharedMesh) { var m = mf.sharedMesh; for (int k = 0; k < m.subMeshCount; k++) t += m.GetIndexCount(k) / 3; }
+                    tri += t; foreach (var m in r.sharedMaterials) if (m) mats.Add(m);
+                    if (r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off) cast++;
+                    if (d.themes[L].set && r.transform.IsChildOf(d.themes[L].set.transform)) { sr++; stri += t; }
+                }
+                int lights = 0; foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.isActiveAndEnabled && l.lightmapBakeType != LightmapBakeType.Baked) lights++;
+                sb.AppendLine($"L{L + 1} {d.themes[L].name}: 渲染器 {rn}（布景 {sr}） 三角面 {tri / 1000}k（布景 {stri / 1000}k） 材质 {mats.Count} 投影 {cast} 实时灯 {lights}");
+            }
+            d.Apply(0); return sb.ToString();
+        }
+
+        /// <summary>按玩家站在井口边（头高 1.6 米、视野 100°）实际会选中的 LOD 级别统计布景三角面</summary>
+        public static string RealTris(float fov = 100)
+        {
+            var d = Object.FindFirstObjectByType<DLD.Play.LayerDresser>(FindObjectsInactive.Include);
+            var hosp = GameObject.Find("World/Hospital"); var eye = new Vector3(0, 1.6f, 0); var sb = new System.Text.StringBuilder();
+            float k = 2 * Mathf.Tan(fov * .5f * Mathf.Deg2Rad);
+            for (int L = 0; L < d.themes.Length; L++)
+            {
+                d.Apply(L); long tri = 0;
+                var inLod = new System.Collections.Generic.HashSet<Renderer>();
+                foreach (var lg in hosp.GetComponentsInChildren<LODGroup>(false))
+                {
+                    var ls = lg.GetLODs(); foreach (var l in ls) foreach (var r in l.renderers) if (r) inLod.Add(r);
+                    var c = lg.transform.TransformPoint(lg.localReferencePoint); float size = lg.size * Mathf.Max(lg.transform.lossyScale.x, lg.transform.lossyScale.y, lg.transform.lossyScale.z);
+                    float h = size / (Vector3.Distance(eye, c) * k) / QualitySettings.lodBias;
+                    int pick = -1; for (int i = 0; i < ls.Length; i++) if (h >= ls[i].screenRelativeTransitionHeight) { pick = i; break; }
+                    if (pick < 0) continue;
+                    foreach (var r in ls[pick].renderers) if (r && r.enabled && r.gameObject.activeInHierarchy) tri += Tri(r);
+                }
+                foreach (var r in hosp.GetComponentsInChildren<Renderer>(false)) if (r.enabled && !inLod.Contains(r)) tri += Tri(r);
+                sb.AppendLine($"L{L + 1} {d.themes[L].name}: 实际 {tri / 1000}k");
+            }
+            d.Apply(0); return sb.ToString();
+        }
+        static long Tri(Renderer r) { var mf = r.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh) return 0; long t = 0; var m = mf.sharedMesh; for (int k = 0; k < m.subMeshCount; k++) t += m.GetIndexCount(k) / 3; return t; }
+
+        public static string ApplyCost()
+        {
+            var d = Object.FindFirstObjectByType<DLD.Play.LayerDresser>(FindObjectsInactive.Include); var sb = new System.Text.StringBuilder();
+            for (int rep = 0; rep < 2; rep++) for (int L = 0; L < d.themes.Length; L++)
+            { double t = Time.realtimeSinceStartupAsDouble; d.Apply(L); if (rep == 1) sb.Append($"L{L + 1} {(Time.realtimeSinceStartupAsDouble - t) * 1000:0.0}ms  "); }
+            d.Apply(0); return sb.ToString();
+        }
     }
 }
